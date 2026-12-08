@@ -42,7 +42,7 @@ Example: flag invoices over an approval limit.
    ```
 2. **`tests/unit/test_invoice_validation.py`:** add a test for the rule firing and one for it staying silent at the boundary.
 
-Rules that compare invoices with each other (as duplicate detection does) belong in `pipeline.flag_duplicates` or a sibling function called at the end of `process`.
+Rules that compare invoices with each other belong beside `pipeline.flag_duplicate`, which `process` calls for each result as it is produced.
 
 ### Support another file type
 

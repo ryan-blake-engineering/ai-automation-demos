@@ -54,16 +54,49 @@ def test_status_and_review_reasons():
     assert pipeline.Result("a.pdf", make_invoice(document_type="other")).review_reasons == ["Not an invoice"]
 
 
-def test_duplicates_are_flagged_on_the_second_file_seen():
-    results = [
-        pipeline.Result("a.pdf", make_invoice()),
-        pipeline.Result("b.pdf", make_invoice(vendor_name=" harbour office supplies ", invoice_number="inv-2041")),
-        pipeline.Result("c.pdf", make_invoice(invoice_number="INV-2042")),
-        pipeline.Result("d.pdf", make_invoice(document_type="other")),
-        pipeline.Result("e.pdf", error="failed"),
-    ]
-    pipeline.flag_duplicates(results)
+def run(tmp_path: Path, by_name: dict[str, object]) -> list[pipeline.Result]:
+    """Process one stub file per entry; a value that is an exception is raised by the extractor."""
+
+    def extract(path: Path):
+        value = by_name[path.name]
+        if isinstance(value, Exception):
+            raise value
+        return value
+
+    return pipeline.process(write(tmp_path, *by_name), extract)
+
+
+def test_duplicates_are_flagged_on_the_second_file_seen(tmp_path):
+    results = run(
+        tmp_path,
+        {
+            "a.pdf": make_invoice(),
+            "b.pdf": make_invoice(vendor_name=" harbour office supplies ", invoice_number="inv-2041"),
+            "c.pdf": make_invoice(invoice_number="INV-2042"),
+            "d.pdf": make_invoice(document_type="other"),
+            "e.pdf": llm.LLMError("failed"),
+        },
+    )
     assert [r.issues for r in results] == [[], ["Duplicate of a.pdf (same vendor and invoice number)"], [], [], []]
+
+
+@pytest.mark.parametrize("number", ["INV 2041", "inv2041", "INV\u200b-2041", "INV_2041", "#INV-2041"])
+def test_duplicates_are_matched_despite_spacing_and_punctuation(tmp_path, number):
+    results = run(tmp_path, {"a.pdf": make_invoice(), "b.pdf": make_invoice(invoice_number=number)})
+    assert results[1].issues == ["Duplicate of a.pdf (same vendor and invoice number)"]
+
+
+def test_same_number_from_another_vendor_is_not_a_duplicate(tmp_path):
+    results = run(tmp_path, {"a.pdf": make_invoice(), "b.pdf": make_invoice(vendor_name="Kestrel Cloud")})
+    assert [r.issues for r in results] == [[], []]
+
+
+def test_an_unreadable_file_is_a_recorded_failure_and_the_batch_continues(tmp_path):
+    results = run(tmp_path, {"a.pdf": PermissionError(13, "Permission denied"), "b.pdf": make_invoice()})
+    assert [(r.status, r.error) for r in results] == [
+        ("failed", "could not read the file: Permission denied"),
+        ("ok", None),
+    ]
 
 
 def test_one_failed_document_does_not_stop_the_batch(tmp_path):

@@ -64,8 +64,11 @@ def test_line_items_are_compared_with_the_total_when_there_is_no_subtotal_or_tax
     assert validation.line_items_match_totals(invoice) == ["Line items add up to 1241.00, but the total says 1227.00"]
 
 
-def test_line_items_are_not_compared_when_tax_is_present_without_a_subtotal():
-    assert validation.line_items_match_totals(make_invoice(subtotal=None, tax=105.49)) == []
+def test_line_items_plus_tax_must_account_for_the_total_when_no_subtotal_is_printed():
+    wrong = make_invoice(subtotal=None, tax=20.00, total=5000.00)
+    assert validation.validate(wrong) == ["Line items plus tax add up to 1261.00, but the total says 5000.00"]
+    assert validation.validate(make_invoice(subtotal=None, tax=105.49)) == []
+    assert validation.validate(make_invoice(subtotal=None, tax=0, total=1241.00)) == []
 
 
 def test_missing_line_items_are_reported():
@@ -124,3 +127,31 @@ def test_money_and_date_helpers():
     assert validation.money(None) is None
     assert validation.money(0.1 + 0.2) == Decimal("0.30")
     assert validation.parse_date(None) is None and validation.parse_date("") is None
+
+
+@pytest.mark.parametrize("value", ["20261103", "2026-W49-1", "2026-11-03T10:00:00", "03/11/2026", "2026-02-30"])
+def test_only_plain_calendar_dates_are_accepted(value):
+    assert validation.dates(make_invoice(invoice_date=value, due_date=None)) == [
+        f"Invoice date is not a valid date: {value}"
+    ]
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), 1e30, -1e30])
+def test_unusable_amounts_are_reported_and_never_crash_the_rules(value):
+    issues = validation.validate(make_invoice(total=value))
+    assert f"Total is not a usable number: {value}" in issues
+
+    line = LineItem(description="Paper", quantity=value, unit_price=2.0, amount=value)
+    issues = validation.validate(make_invoice(line_items=[line]))
+    assert f"Line 1 quantity is not a usable number: {value}" in issues
+    assert f"Line 1 amount is not a usable number: {value}" in issues
+
+
+def test_whitespace_only_fields_count_as_missing():
+    assert validation.required_fields(make_invoice(vendor_name="   ")) == ["Missing vendor name"]
+
+
+@pytest.mark.parametrize(("currency", "flagged"), [("USD", False), ("eur", False), ("$", True), ("US Dollars", True)])
+def test_currency_must_be_a_three_letter_code(currency, flagged):
+    issues = validation.required_fields(make_invoice(currency=currency))
+    assert issues == ([f"Currency is not a three-letter code: {currency}"] if flagged else [])

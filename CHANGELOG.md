@@ -6,6 +6,11 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ### Fixed
 
+- Invoices with no printed subtotal are now checked: line items plus tax must account for the total.
+- Amounts that are not finite or are implausibly large are reported for review. Previously they raised an error that stopped the run.
+- Dates must be plain `YYYY-MM-DD`; compact and week-number forms are rejected. Whitespace-only required fields count as missing, and currency must be a three-letter code.
+- An unreadable file is recorded as a failed item and the batch continues.
+- Duplicate detection ignores spacing and punctuation, so `INV 2041` matches `INV-2041`.
 - A structured reply that is cut off, declined or malformed is now recorded against that item and the batch continues. Previously it stopped the whole run before any output was written.
 
 ## [0.1.0] - 2026-12-08
