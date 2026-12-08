@@ -7,6 +7,7 @@ pointed at a different provider, without touching this module.
 from __future__ import annotations
 
 import base64
+import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -88,23 +89,23 @@ def claude_extractor(client: anthropic.Anthropic, usage: llm.Usage) -> Extractor
     return extract
 
 
+def _match_key(text: str) -> str:
+    """Letters and digits only, lower-cased, so 'INV 2041' and 'inv-2041' compare equal."""
+    return re.sub(r"[\W_]+", "", text).lower()
+
+
 def flag_duplicate(result: Result, seen: dict[tuple[str, str], str]) -> None:
     """Flag the result if its vendor and invoice number were already seen; otherwise remember it."""
     invoice = result.invoice
     if not invoice or invoice.document_type == "other" or not invoice.vendor_name or not invoice.invoice_number:
         return
-    key = (invoice.vendor_name.strip().lower(), invoice.invoice_number.strip().lower())
+    key = (_match_key(invoice.vendor_name), _match_key(invoice.invoice_number))
+    if not all(key):
+        return
     if key in seen:
         result.issues.append(f"Duplicate of {seen[key]} (same vendor and invoice number)")
     else:
         seen[key] = result.file
-
-
-def flag_duplicates(results: list[Result]) -> None:
-    """Flag every invoice that repeats an earlier one in the list."""
-    seen: dict[tuple[str, str], str] = {}
-    for result in results:
-        flag_duplicate(result, seen)
 
 
 def process(
@@ -117,14 +118,16 @@ def process(
     seen: dict[tuple[str, str], str] = {}
     for path in documents:
         result = Result(file=path.name)
-        if path.stat().st_size > MAX_BYTES:
-            result.error = "file is larger than 20 MB"
-        else:
-            try:
+        try:
+            if path.stat().st_size > MAX_BYTES:
+                result.error = "file is larger than 20 MB"
+            else:
                 result.invoice = extract(path)
                 result.issues = validate(result.invoice)
-            except llm.LLMError as exc:
-                result.error = str(exc)
+        except llm.LLMError as exc:
+            result.error = str(exc)
+        except OSError as exc:
+            result.error = f"could not read the file: {exc.strerror or exc}"
         flag_duplicate(result, seen)  # before reporting progress, so the status shown is final
         results.append(result)
         if on_progress:
