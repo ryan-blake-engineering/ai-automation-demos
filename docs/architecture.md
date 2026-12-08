@@ -12,7 +12,7 @@ All three demos have the same four stages:
 
 The split is deliberate:
 
-- **The model step** does what is hard to code: reading a layout it has never seen, judging the tone of an email, finding the relevant passage. Its output is constrained to a schema, so it is always machine-readable.
+- **The model step** does what is hard to code: reading a layout it has never seen, judging the tone of an email, finding the relevant passage. Its output is constrained to a schema, so a reply either parses into typed fields or is recorded as a failed item.
 - **The deterministic step** does what must be predictable: arithmetic, business rules, routing. It is ordinary code with ordinary unit tests, and no prompt can change its answer.
 - **A person** sees anything the deterministic step flags. Nothing is posted to a ledger or sent to a customer automatically.
 
@@ -57,7 +57,7 @@ The third layer is the one that matters: it does not rely on the model resisting
 
 | Type | Meaning | Handling |
 |---|---|---|
-| `LLMError` | This item failed: rate limit after retries, server error, declined request, truncated output, bad request. | Recorded against the item; the batch continues. |
+| `LLMError` | This item failed: rate limit after retries, server error, bad request, or a reply that was declined, cut off or did not match the schema. | Recorded against the item; the batch continues. |
 | `ConfigError` | Nothing can work: credentials missing or rejected. | The run stops at once with exit code 2. |
 
 Any other exception is a bug and is allowed to surface with a traceback.

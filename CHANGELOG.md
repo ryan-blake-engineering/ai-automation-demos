@@ -4,6 +4,10 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Fixed
+
+- A structured reply that is cut off, declined or malformed is now recorded against that item and the batch continues. Previously it stopped the whole run before any output was written.
+
 ## [0.1.0] - 2026-12-08
 
 ### Added

@@ -57,6 +57,20 @@ def test_invoice_cli_writes_a_spreadsheet_and_report_for_the_sample_folder(serve
     assert "Invoice extraction run" in (tmp_path / "report.html").read_text()
 
 
+def test_invoice_cli_keeps_going_when_one_reply_is_cut_off(serve, tmp_path, capsys):
+    def handler(body: dict) -> httpx2.Response:
+        if body["messages"][0]["content"][0]["type"] == "text":  # the emailed text invoice
+            return httpx2.Response(200, json=message_body('{"vendor_name": "Whitl', stop_reason="max_tokens"))
+        return httpx2.Response(200, json=message_body(make_invoice().model_dump_json()))
+
+    requests = serve(handler)
+    assert invoice_cli.main([str(SAMPLES / "invoices"), "--out", str(tmp_path)]) == 0
+
+    assert len(requests) == 6  # the batch did not stop at the bad reply
+    assert "freelancer-email-invoice.txt: reply did not match the expected structure" in capsys.readouterr().out
+    assert (tmp_path / "invoices.xlsx").exists() and (tmp_path / "report.html").exists()
+
+
 def test_invoice_cli_exits_1_when_every_document_fails(serve, tmp_path):
     serve(lambda body: httpx2.Response(529, json=error_body("overloaded_error", "busy")))
     assert invoice_cli.main([str(SAMPLES / "invoices"), "--out", str(tmp_path)]) == 1
