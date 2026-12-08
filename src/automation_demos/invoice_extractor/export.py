@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from html import escape
 from pathlib import Path
 from typing import Any
@@ -32,13 +33,22 @@ INVOICE_COLUMNS = [
 ]
 
 
+# Control characters that the spreadsheet format cannot store. Form feeds are common in PDF text.
+UNSTORABLE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
+
+
 def _sheet(workbook: Workbook, title: str, headers: list[str], rows: list[list[Any]]) -> None:
     sheet = workbook.create_sheet(title)
     sheet.append(headers)
     for cell in sheet[1]:
         cell.font = Font(bold=True)
     for row in rows:
-        sheet.append(row)
+        sheet.append([UNSTORABLE.sub(" ", value) if isinstance(value, str) else value for value in row])
+        for cell in sheet[sheet.max_row]:
+            # Text from a document must never run as a formula. openpyxl treats any string
+            # starting with "=" as one, so store it as plain text instead.
+            if cell.data_type == "f":
+                cell.data_type = "s"
     sheet.freeze_panes = "A2"
     for index, header in enumerate(headers, start=1):
         longest = max([len(str(header))] + [len(str(r[index - 1])) for r in rows if r[index - 1] is not None])

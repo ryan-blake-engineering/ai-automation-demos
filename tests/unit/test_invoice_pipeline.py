@@ -182,6 +182,23 @@ def test_spreadsheet_has_invoices_lines_and_a_review_tab(tmp_path):
     ]
 
 
+@pytest.mark.parametrize("hostile", ['=HYPERLINK("http://evil.example","Pay here")', "=1+1", "+SUM(A1:A9)", "@cmd"])
+def test_text_from_a_document_is_never_stored_as_a_formula(tmp_path, hostile):
+    results = [pipeline.Result(hostile + ".pdf", make_invoice(vendor_name=hostile, notes=hostile))]
+    export.write_xlsx(results, tmp_path / "out.xlsx")
+
+    workbook = load_workbook(tmp_path / "out.xlsx")
+    cells = [cell for sheet in workbook for row in sheet.iter_rows() for cell in row]
+    assert not [cell.coordinate for cell in cells if cell.data_type == "f"]
+    assert sum(cell.value == hostile for cell in cells) == 2  # vendor and notes, kept as readable text
+
+
+def test_control_characters_in_extracted_text_do_not_break_the_spreadsheet(tmp_path):
+    results = [pipeline.Result("a.pdf", make_invoice(notes="page one\x0cpage two\x00"))]
+    export.write_xlsx(results, tmp_path / "out.xlsx")
+    assert load_workbook(tmp_path / "out.xlsx")["Invoices"]["N2"].value == "page one page two "
+
+
 def test_spreadsheet_is_valid_when_nothing_was_extracted(tmp_path):
     export.write_xlsx([pipeline.Result("broken.pdf", error="x")], tmp_path / "out.xlsx")
     assert load_workbook(tmp_path / "out.xlsx")["Invoices"].max_row == 1

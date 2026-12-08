@@ -4,8 +4,13 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Security
+
+- Text from documents and emails can no longer run as a spreadsheet formula. The invoice workbook stores it as plain text, and the triage CSV prefixes it with an apostrophe.
+
 ### Fixed
 
+- Control characters in extracted text, such as form feeds from PDFs, no longer stop the spreadsheet from being written.
 - Invoices with no printed subtotal are now checked: line items plus tax must account for the total.
 - Amounts that are not finite or are implausibly large are reported for review. Previously they raised an error that stopped the run.
 - Dates must be plain `YYYY-MM-DD`; compact and week-number forms are rejected. Whitespace-only required fields count as missing, and currency must be a three-letter code.
