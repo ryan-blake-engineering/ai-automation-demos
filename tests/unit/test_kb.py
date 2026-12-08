@@ -82,6 +82,24 @@ def test_status_line_sets_the_label_and_is_removed_from_the_text(status, cited, 
     assert answer.grounded is (label in {"sourced", "partly covered"})
 
 
+@pytest.mark.parametrize(
+    "first_line",
+    [
+        "**Status: not in documents**",
+        "Status: not in documents.",
+        "__Status:__ Not In Documents",
+        "  status: not in documents  ",
+    ],
+)
+def test_status_line_is_read_despite_emphasis_marks_or_a_full_stop(first_line):
+    answer = assistant.render("q", SimpleNamespace(content=[text(f"{first_line}\n\nAsk the finance team.")]))
+    assert (answer.label, answer.text) == ("not in the documents", "Ask the finance team.")
+
+
+def test_quote_cleaning_removes_headings_but_keeps_lines_that_merely_start_with_a_hash():
+    assert assistant.clean_quote("## Refund rules\n#1 rule: 30 days\n#hashtag") == "#1 rule: 30 days #hashtag"
+
+
 def test_status_is_only_read_from_the_start_of_the_reply():
     response = SimpleNamespace(content=[text("See below."), text("\nStatus: not in documents\n")])
     answer = assistant.render("q", response)

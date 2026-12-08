@@ -24,7 +24,7 @@ The split is deliberate:
 | `common/html.py` | Self-contained HTML report building blocks. No scripts, no external requests. | standard library |
 | `*/pipeline.py`, `kb_assistant/assistant.py` | The model step and the batch loop for one demo. | `common/llm.py` |
 | `invoice_extractor/validation.py` | Invoice checks as a list of small rule functions. | nothing but the schema |
-| `*/export.py` | Turn results into files. | `common/html.py`, openpyxl |
+| `*/export.py`, `kb_assistant/cli.py` | Turn results into files. | `common/html.py`, openpyxl |
 | `*/cli.py` | Argument parsing, wiring and exit codes. | everything above |
 
 ## Design decisions
@@ -66,7 +66,7 @@ The SDK already retries rate limits, timeouts and server errors with backoff; th
 
 ### Citations come from the API, not the prompt
 
-The knowledge-base assistant passes documents with the API's citation feature enabled. Each cited span in the response carries the exact quoted text and the document it came from, which the API guarantees to be a real passage. Asking the model to "quote its sources" in prose gives no such guarantee. An answer with no citations is labelled `no source found`.
+The knowledge-base assistant passes documents with the API's citation feature enabled. Each cited span in the response carries the exact quoted text and the document it came from, which the API guarantees to be a real passage. Asking the model to "quote its sources" in prose gives no such guarantee. The model also declares on its first line whether the documents answered the question, because a citation alone does not prove it: the model may quote a related passage while explaining that the answer is missing. The label shown to the reader combines both signals. A declared "not in documents" is shown as such, and an answer that quotes nothing is labelled `no source found` whatever the model declared.
 
 ### Prompt caching
 

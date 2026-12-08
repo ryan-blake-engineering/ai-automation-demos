@@ -16,6 +16,12 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ### Fixed
 
+- The cost estimate prices each call by the model that answered it, charges cache writes and reads at their own rates, and applies Haiku 5.5's higher rate for prompts over 100,000 tokens.
+- The knowledge-base status line is recognised when the model adds emphasis marks or a full stop.
+- Quoted passages keep lines that start with `#` but are not headings.
+- An empty `questions.txt` exits with code 2 and a message instead of code 1.
+- Missing credentials are reported before any progress output.
+- `--help` describes every argument and its default.
 - Emails with encoded headers, quoted-printable or base64 bodies, HTML-only content or multiple parts are now decoded. Previously the raw encoded text was sent to the model.
 - A text email whose first line contains a colon no longer loses that line.
 - Control characters in extracted text, such as form feeds from PDFs, no longer stop the spreadsheet from being written.

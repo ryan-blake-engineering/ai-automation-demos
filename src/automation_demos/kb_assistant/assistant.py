@@ -30,7 +30,11 @@ mention something related."""
 
 # The model declares coverage itself because citations alone are not a reliable signal:
 # it may quote a related passage while explaining that the question is not answered.
-STATUS_LINE = re.compile(r"\A\s*Status:\s*(answered|partly answered|not in documents)[ \t]*\n*", re.IGNORECASE)
+# Tolerates the emphasis marks and full stop the model sometimes adds despite the instruction.
+STATUS_LINE = re.compile(
+    r"\A\s*[*_]*Status:[*_]*\s*(answered|partly answered|not in documents)[ \t*_.]*\n*", re.IGNORECASE
+)
+MARKDOWN_HEADING = re.compile(r"#{1,6}\s")
 COVERAGE = {"answered": "full", "partly answered": "partial", "not in documents": "none"}
 
 MAX_TOTAL_CHARS = 600_000  # roughly 150k tokens; beyond this, switch to retrieval instead of loading everything
@@ -103,7 +107,7 @@ def load_documents(folder: Path) -> list[dict[str, Any]]:
 def clean_quote(cited_text: str) -> str:
     """Tidy a cited passage for display: drop Markdown heading lines and collapse whitespace."""
     lines = [line.strip() for line in cited_text.splitlines()]
-    return " ".join(line for line in lines if line and not line.startswith("#"))
+    return " ".join(line for line in lines if line and not MARKDOWN_HEADING.match(line))
 
 
 def render(question: str, response: BetaMessage) -> Answer:

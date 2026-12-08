@@ -19,22 +19,38 @@ def response(model="claude-opus-5-5", **usage) -> SimpleNamespace:
     return SimpleNamespace(model=model, usage=SimpleNamespace(**{**defaults, **usage}))
 
 
-def test_usage_accumulates_across_calls_including_cache_tokens():
+def test_usage_accumulates_across_calls_and_prices_cache_tokens_at_their_own_rates():
     usage = llm.Usage()
     usage.add(response(input_tokens=1000, output_tokens=200, cache_creation_input_tokens=5000))
     usage.add(response(input_tokens=1000, output_tokens=300, cache_read_input_tokens=5000))
-    assert (usage.calls, usage.input_tokens, usage.cache_read_tokens, usage.output_tokens) == (2, 7000, 5000, 500)
-    # 7000 x $4 + 5000 x $0.40 + 500 x $20, per million tokens
-    assert usage.estimated_cost() == pytest.approx(0.04)
-    assert usage.summary() == "2 model calls, 12,000 input and 500 output tokens, about $0.040"
+    assert (usage.calls, usage.input_tokens, usage.output_tokens) == (2, 12000, 500)
+    # 2000 x $4 fresh + 5000 x $5 written + 5000 x $0.20 read + 500 x $20 output, per million tokens
+    assert usage.estimated_cost() == pytest.approx(0.044)
+    assert usage.summary() == "2 model calls, 12,000 input and 500 output tokens, about $0.044"
 
 
-def test_cost_is_omitted_for_models_without_a_known_price(monkeypatch):
-    monkeypatch.setattr(llm, "MODEL", "some-future-model")
+def test_each_call_is_priced_by_the_model_that_answered_it():
     usage = llm.Usage()
-    usage.add(response(input_tokens=10, output_tokens=5))
+    usage.add(response(model="claude-opus-5-5", input_tokens=1_000_000))
+    usage.add(response(model="claude-haiku-5-5-20260815", input_tokens=50_000))  # a dated ID still matches
+    assert usage.estimated_cost() == pytest.approx(4.00 + 0.005)
+
+
+def test_haiku_charges_its_higher_rate_once_the_prompt_passes_100k_tokens():
+    small, large = llm.Usage(), llm.Usage()
+    small.add(response(model="claude-haiku-5-5", input_tokens=100_000, output_tokens=1000))
+    large.add(
+        response(model="claude-haiku-5-5", input_tokens=60_000, cache_read_input_tokens=40_001, output_tokens=1000)
+    )
+    assert small.estimated_cost() == pytest.approx(0.0105)
+    assert large.estimated_cost() == pytest.approx(5 * (60_000 * 0.10 + 40_001 * 0.01 + 1000 * 0.50) / 1_000_000)
+
+
+def test_cost_is_omitted_when_any_call_has_no_known_price():
+    usage = llm.Usage()
+    usage.add(response(model="some-future-model", input_tokens=10, output_tokens=5))
     assert usage.estimated_cost() is None
-    assert usage.summary() == "1 model calls, 10 input and 5 output tokens"
+    assert usage.summary() == "1 model call, 10 input and 5 output tokens"
 
 
 def test_run_cli_passes_through_the_exit_code():

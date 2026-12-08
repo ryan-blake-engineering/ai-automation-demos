@@ -71,8 +71,12 @@ def main(argv: list[str] | None = None) -> int:
         description="Answer questions from a folder of documents, citing the passage behind each answer.",
     )
     parser.add_argument("questions", nargs="*", help="Questions to ask. Omit to use questions.txt in the folder.")
-    parser.add_argument("--docs", type=Path, default=Path("samples/kb"))
-    parser.add_argument("--out", type=Path, default=Path("output/kb"))
+    parser.add_argument(
+        "--docs", type=Path, default=Path("samples/kb"), help="Folder of .md and .txt documents. Default: samples/kb"
+    )
+    parser.add_argument(
+        "--out", type=Path, default=Path("output/kb"), help="Folder to write report.html to. Default: output/kb"
+    )
     args = parser.parse_args(argv)
 
     try:
@@ -87,9 +91,13 @@ def main(argv: list[str] | None = None) -> int:
         if not question_file.exists():
             print("Give a question, or add questions.txt to the documents folder", file=sys.stderr)
             return 2
-        questions = [line.strip() for line in question_file.read_text(encoding="utf-8").splitlines() if line.strip()]
+        text = question_file.read_text(encoding="utf-8", errors="replace")
+        questions = [line.strip() for line in text.splitlines() if line.strip()]
+        if not questions:
+            print(f"{question_file} has no questions in it", file=sys.stderr)
+            return 2
 
-    client, usage = llm.make_client(), llm.Usage()
+    client, usage = llm.make_client(), llm.Usage()  # before any output, so a missing key fails cleanly
     print(f"{len(documents)} documents loaded, answering with {llm.MODEL}")
     answers = []
     for question in questions:

@@ -6,7 +6,7 @@ import os
 import sys
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, cast
 
 import anthropic
@@ -21,12 +21,39 @@ EFFORT = os.environ.get("DEMO_EFFORT", "medium")
 USE_FALLBACKS = os.environ.get("DEMO_FALLBACKS", "1") != "0"
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 
-# USD per million tokens, used only for the cost estimate in run summaries.
+
+@dataclass(frozen=True)
+class Price:
+    """List price in USD per million tokens, used only for the cost estimate in run summaries."""
+
+    input: float
+    output: float
+    cache_write: float  # 5-minute cache writes
+    cache_read: float
+    # Some models charge a higher rate for the whole request once the prompt passes a size.
+    long_prompt_over: int | None = None
+    long_prompt_multiplier: float = 1.0
+
+
+# From https://platform.claude.com/docs/en/about-claude/pricing, checked December 2026.
 PRICES = {
-    "claude-opus-5-5": (4.00, 20.00),
-    "claude-sonnet-5-5": (2.00, 10.00),
-    "claude-haiku-5-5": (0.10, 0.50),
+    "claude-opus-5-5": Price(input=4.00, output=20.00, cache_write=5.00, cache_read=0.20),
+    "claude-sonnet-5-5": Price(input=2.00, output=10.00, cache_write=2.50, cache_read=0.10),
+    "claude-haiku-5-5": Price(
+        input=0.10,
+        output=0.50,
+        cache_write=0.125,
+        cache_read=0.01,
+        long_prompt_over=100_000,
+        long_prompt_multiplier=5.0,
+    ),
 }
+
+
+def price_for(model: str) -> Price | None:
+    """The price of the model that answered. Responses may name a dated version of a model."""
+    return next((price for name, price in PRICES.items() if model.startswith(name)), None)
+
 
 # Message content: plain text, or a list of content blocks (text, document, image).
 Content = str | list[dict[str, Any]]
@@ -34,10 +61,6 @@ Content = str | list[dict[str, Any]]
 
 class LLMError(Exception):
     """A model call failed in a way the caller should record and move past."""
-
-    def __init__(self, message: str, *, retryable: bool = False):
-        super().__init__(message)
-        self.retryable = retryable
 
 
 class ConfigError(Exception):
@@ -58,36 +81,46 @@ def run_cli(main: Callable[[], int]) -> int:
 
 @dataclass
 class Usage:
-    input_tokens: int = 0
+    """Token counts and an estimated cost, accumulated over every call in a run."""
+
+    input_tokens: int = 0  # everything sent, including tokens written to or read from the cache
     output_tokens: int = 0
-    cache_read_tokens: int = 0
     calls: int = 0
-    models: set[str] = field(default_factory=set)
+    cost: float = 0.0
+    unpriced_calls: int = 0
 
     def add(self, response: BetaMessage) -> None:
         usage = response.usage
-        self.input_tokens += (usage.input_tokens or 0) + (usage.cache_creation_input_tokens or 0)
-        self.cache_read_tokens += usage.cache_read_input_tokens or 0
-        self.output_tokens += usage.output_tokens or 0
+        fresh = usage.input_tokens or 0
+        written = usage.cache_creation_input_tokens or 0
+        read = usage.cache_read_input_tokens or 0
+        output = usage.output_tokens or 0
+        self.input_tokens += fresh + written + read
+        self.output_tokens += output
         self.calls += 1
-        self.models.add(response.model)
+
+        # Priced by the model that answered, which differs from MODEL when a fallback handled the call.
+        price = price_for(response.model)
+        if price is None:
+            self.unpriced_calls += 1
+            return
+        long_prompt = price.long_prompt_over is not None and fresh + written + read > price.long_prompt_over
+        rate = price.long_prompt_multiplier if long_prompt else 1.0
+        self.cost += (
+            rate
+            * (fresh * price.input + written * price.cache_write + read * price.cache_read + output * price.output)
+            / 1_000_000
+        )
 
     def estimated_cost(self) -> float | None:
-        price = PRICES.get(MODEL)
-        if price is None:
-            return None
-        in_price, out_price = price
-        return (
-            self.input_tokens * in_price + self.cache_read_tokens * in_price * 0.1 + self.output_tokens * out_price
-        ) / 1_000_000
+        """None when any call was answered by a model with no known price."""
+        return None if self.unpriced_calls else self.cost
 
     def summary(self) -> str:
         cost = self.estimated_cost()
         cost_text = f", about ${cost:.3f}" if cost is not None else ""
-        return (
-            f"{self.calls} model calls, {self.input_tokens + self.cache_read_tokens:,} input "
-            f"and {self.output_tokens:,} output tokens{cost_text}"
-        )
+        calls = "1 model call" if self.calls == 1 else f"{self.calls} model calls"
+        return f"{calls}, {self.input_tokens:,} input and {self.output_tokens:,} output tokens{cost_text}"
 
 
 def make_client() -> anthropic.Anthropic:
@@ -118,11 +151,11 @@ def _translate(exc: anthropic.APIError) -> Exception:
     if isinstance(exc, anthropic.BadRequestError):
         return LLMError(f"request rejected: {exc.message}")
     if isinstance(exc, anthropic.RateLimitError):
-        return LLMError("rate limited after retries", retryable=True)
+        return LLMError("rate limited after retries")
     if isinstance(exc, anthropic.APIStatusError):
-        return LLMError(f"API error {exc.status_code}: {exc.message}", retryable=exc.status_code >= 500)
+        return LLMError(f"API error {exc.status_code}: {exc.message}")
     if isinstance(exc, anthropic.APIConnectionError):
-        return LLMError("network error reaching the API", retryable=True)
+        return LLMError("network error reaching the API")
     return LLMError(str(exc))
 
 

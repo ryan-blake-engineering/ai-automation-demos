@@ -103,29 +103,27 @@ def test_incomplete_responses_are_recorded_failures(stop_reason, message):
 
 
 @pytest.mark.parametrize(
-    ("status", "kind", "expected", "retryable"),
+    ("status", "kind", "expected"),
     [
-        (400, "invalid_request_error", "request rejected: ", False),
-        (403, "permission_error", "API key lacks permission", False),
-        (429, "rate_limit_error", "rate limited after retries", True),
-        (500, "api_error", "API error 500", True),
-        (529, "overloaded_error", "API error 529", True),
-        (404, "not_found_error", "API error 404", False),
+        (400, "invalid_request_error", "request rejected: "),
+        (403, "permission_error", "API key lacks permission"),
+        (429, "rate_limit_error", "rate limited after retries"),
+        (500, "api_error", "API error 500"),
+        (529, "overloaded_error", "API error 529"),
+        (404, "not_found_error", "API error 404"),
     ],
 )
-def test_api_errors_become_recorded_failures(status, kind, expected, retryable):
-    with pytest.raises(llm.LLMError, match=expected) as excinfo:
+def test_api_errors_become_recorded_failures(status, kind, expected):
+    with pytest.raises(llm.LLMError, match=expected):
         llm.create(always(status, error_body(kind, "details")), system="s", content="q", usage=llm.Usage())
-    assert excinfo.value.retryable is retryable
 
 
-def test_network_failure_is_a_retryable_recorded_failure():
+def test_network_failure_is_a_recorded_failure():
     def handler(request: httpx2.Request) -> httpx2.Response:
         raise httpx2.ConnectError("connection refused")
 
-    with pytest.raises(llm.LLMError, match="network error") as excinfo:
+    with pytest.raises(llm.LLMError, match="network error"):
         llm.create(fake_client(handler), system="s", content="q", usage=llm.Usage())
-    assert excinfo.value.retryable
 
 
 def test_rejected_credentials_stop_the_run():
