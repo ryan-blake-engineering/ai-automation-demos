@@ -208,11 +208,32 @@ def test_kb_cli_rejects_bad_input_before_calling_the_api(serve, tmp_path, capsys
     assert kb_cli.main(["--docs", str(tmp_path)]) == 2  # no documents
     shutil.copy(SAMPLES / "kb" / "warranty.md", tmp_path)
     assert kb_cli.main(["--docs", str(tmp_path)]) == 2  # documents, but no questions
+    (tmp_path / "questions.txt").write_text("\n  \n")
+    assert kb_cli.main(["--docs", str(tmp_path)]) == 2  # a question file with nothing in it
     assert requests == []
     err = capsys.readouterr().err
-    assert "No .md or .txt documents" in err and "Give a question" in err
+    assert "No .md or .txt documents" in err and "Give a question" in err and "has no questions in it" in err
 
 
 def test_kb_cli_exits_1_when_every_question_fails(serve, tmp_path):
     serve(lambda body: httpx2.Response(500, json=error_body("api_error", "boom")))
     assert kb_cli.main(["Anything?", "--docs", str(SAMPLES / "kb"), "--out", str(tmp_path)]) == 1
+
+
+@pytest.mark.parametrize("cli", [invoice_cli, inbox_cli, kb_cli])
+def test_missing_credentials_stop_the_run_before_anything_is_printed(cli, monkeypatch, capsys):
+    def no_credentials():
+        raise llm.ConfigError(llm.NO_KEY)
+
+    monkeypatch.setattr(llm, "make_client", no_credentials)
+    assert llm.run_cli(lambda: cli.main([])) == 2
+    captured = capsys.readouterr()
+    assert captured.out == "" and "No API credentials found" in captured.err
+
+
+@pytest.mark.parametrize("cli", [invoice_cli, inbox_cli, kb_cli])
+def test_help_describes_every_argument_with_its_default(cli, capsys):
+    with pytest.raises(SystemExit):
+        cli.main(["--help"])
+    out = " ".join(capsys.readouterr().out.split())
+    assert "Default: samples/" in out and "Default: output/" in out

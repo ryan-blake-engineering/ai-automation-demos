@@ -83,7 +83,7 @@ uv run kb-assistant --docs path/to/docs "What is our refund window?" "Who approv
 
 - **Input:** a folder of `.md` or `.txt` documents, and one or more questions. With no questions given, it reads them from `questions.txt` in the same folder, one per line.
 - **Output:** each answer in the terminal with numbered sources and the quoted passage, plus `report.html`.
-- **Labels:** `sourced` (at least one supporting passage), `no source found` (the documents do not answer it), `failed`.
+- **Labels:** `sourced` (answered, with at least one quoted passage), `partly covered` (the documents answer part of it), `not in the documents` (the assistant says so and does not guess), `no source found` (an answer with no quoted passage, to be treated as unverified), `failed`.
 - **Limit:** documents are loaded whole, up to about 600,000 characters in total. Larger sets need a retrieval step; see [extending](docs/extending.md#knowledge-base-assistant).
 
 ### Exit codes
@@ -91,7 +91,7 @@ uv run kb-assistant --docs path/to/docs "What is our refund window?" "Who approv
 | Code | Meaning |
 |---|---|
 | 0 | Run completed. Individual items may still be flagged or failed; check the report. |
-| 1 | Every item failed. |
+| 1 | Items were attempted and every one failed. |
 | 2 | Nothing was attempted: bad arguments, empty folder, or missing or rejected credentials. |
 
 ## Configuration
@@ -102,7 +102,7 @@ Set these as environment variables. `.env.example` lists them.
 |---|---|---|
 | `ANTHROPIC_API_KEY` | none | API credentials. Required for real runs and live tests. |
 | `DEMO_MODEL` | `claude-opus-5-5` | Model ID. `claude-haiku-5-5` is far cheaper for high volume. |
-| `DEMO_EFFORT` | `medium` | Reasoning effort: `low`, `medium`, `high`. |
+| `DEMO_EFFORT` | `medium` | Reasoning effort: `low`, `medium`, `high`, `xhigh` or `max`. Higher levels cost more and are slower. |
 | `DEMO_FALLBACKS` | `1` | If a request is declined by a safety filter, retry it on a fallback model (beta feature). `0` disables. |
 
 ## Development
@@ -114,7 +114,8 @@ Set these as environment variables. `.env.example` lists them.
 | Lint and format check | `uv run ruff check . && uv run ruff format --check .` | `make lint` |
 | Auto-format | `uv run ruff format . && uv run ruff check --fix .` | `make format` |
 | Type check | `uv run mypy` | `make typecheck` |
-| Everything CI runs | the three checks above | `make check` |
+| All three checks above | run them in turn | `make check` |
+| Build the package | `uv build` | `make build` |
 | Live behaviour tests (paid) | `uv run pytest -m live -v` | `make live` |
 | Regenerate sample PDFs | `uv run python tools/make_sample_invoices.py` | `make samples` |
 | Install Git hooks | `uv run pre-commit install` | `make hooks` |
@@ -127,7 +128,7 @@ To run the checks automatically before every commit, install the Git hooks once:
 
 ## Quality gates
 
-Every push and pull request goes through the same automated checks. A change cannot reach `main` unless all of them pass.
+Every pull request, and every commit on `main`, goes through the same automated checks. `main` is protected: changes arrive only by pull request, and a pull request cannot be merged until the checks pass.
 
 | Gate | Tool | What it enforces |
 |---|---|---|
@@ -170,7 +171,7 @@ docs/                  architecture, extending, testing
 
 - These are demonstrations, not hardened products: there is no queueing, persistence, authentication or audit trail.
 - Batches run one item at a time. For thousands of documents, use the Message Batches API or add concurrency.
-- The cost shown is an estimate from token counts and list prices.
+- The cost shown is an estimate from token counts and list prices. A call whose reply could not be parsed is billed but not counted.
 - Model output varies between runs. The deterministic checks and the live tests exist to catch when it varies in a way that matters.
 
 ## License

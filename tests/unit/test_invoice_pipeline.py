@@ -105,7 +105,7 @@ def test_one_failed_document_does_not_stop_the_batch(tmp_path):
 
     def extract(path: Path):
         if path.name == "2.pdf":
-            raise llm.LLMError("rate limited after retries", retryable=True)
+            raise llm.LLMError("rate limited after retries")
         return make_invoice(invoice_number=path.stem)
 
     results = pipeline.process(documents, extract, on_progress=progress.append)
