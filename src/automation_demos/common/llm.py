@@ -7,11 +7,11 @@ import sys
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
-from typing import Any, TypeVar, cast
+from typing import Any, cast
 
 import anthropic
 from anthropic.types.beta import BetaMessage, BetaMessageParam, BetaOutputConfigParam
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 MODEL = os.environ.get("DEMO_MODEL", "claude-opus-5-5")
 EFFORT = os.environ.get("DEMO_EFFORT", "medium")
@@ -27,8 +27,6 @@ PRICES = {
     "claude-sonnet-5-5": (2.00, 10.00),
     "claude-haiku-5-5": (0.10, 0.50),
 }
-
-T = TypeVar("T", bound=BaseModel)
 
 # Message content: plain text, or a list of content blocks (text, document, image).
 Content = str | list[dict[str, Any]]
@@ -165,17 +163,25 @@ def structured[T: BaseModel](
     usage: Usage,
     max_tokens: int = 16000,
 ) -> T:
-    """One model call whose answer is guaranteed to match `schema`."""
-    with _api_errors():
-        response = client.beta.messages.parse(
-            model=MODEL,
-            max_tokens=max_tokens,
-            system=system,
-            messages=_messages(content),
-            output_format=schema,
-            output_config=_output_config(),
-            **_extra(),
-        )
+    """One model call whose answer is validated against `schema`.
+
+    A reply that was cut off, declined or malformed cannot be validated, so it
+    is raised as an LLMError like any other failed item.
+    """
+    try:
+        with _api_errors():
+            response = client.beta.messages.parse(
+                model=MODEL,
+                max_tokens=max_tokens,
+                system=system,
+                messages=_messages(content),
+                output_format=schema,
+                output_config=_output_config(),
+                **_extra(),
+            )
+    except ValidationError as exc:
+        # The SDK validates while parsing, so the response and its token counts are not available here.
+        raise LLMError("reply did not match the expected structure (cut off, declined or malformed)") from exc
     usage.add(response)
     _check_stop(response)
     if response.parsed_output is None:

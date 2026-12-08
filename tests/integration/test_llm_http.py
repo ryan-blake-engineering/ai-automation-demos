@@ -77,11 +77,18 @@ def test_free_text_call_returns_the_response_with_citations():
     assert response.content[0].citations[0].document_title == "returns-policy.md"
 
 
-def test_output_that_does_not_match_the_schema_is_an_error_not_a_bad_row():
-    client = always(200, message_body('{"document_type": "invoice"}'))
-    with pytest.raises(Exception) as excinfo:
+@pytest.mark.parametrize(
+    ("text", "stop_reason"),
+    [
+        ('{"document_type": "invoice"}', "end_turn"),  # valid JSON, fields missing
+        ('{"vendor_name": "Harbour Off', "max_tokens"),  # cut off mid-value
+        ("", "refusal"),  # declined, no JSON at all
+    ],
+)
+def test_a_structured_reply_that_cannot_be_parsed_is_a_recorded_failure(text, stop_reason):
+    client = always(200, message_body(text, stop_reason=stop_reason))
+    with pytest.raises(llm.LLMError, match="did not match the expected structure"):
         llm.structured(client, system="s", content="q", schema=Invoice, usage=llm.Usage())
-    assert "validation" in str(excinfo.value).lower()
 
 
 @pytest.mark.parametrize(

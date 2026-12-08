@@ -21,7 +21,7 @@ No API key or network is needed. Coverage must stay above 90% (branch coverage i
 **Integration tests** use a real SDK client whose HTTP layer is a function (`helpers.fake_client`). This catches mistakes a stub would hide: a wrongly named request field, a schema the SDK rejects, a response shape parsed incorrectly. They cover:
 
 - the request the SDK actually sends (model, schema, attachment type, beta header);
-- every error path: 400, 401, 403, 404, 429, 500, 529, network failure, declined request, truncated output, missing credentials;
+- every error path: 400, 401, 403, 404, 429, 500, 529, network failure, missing credentials, and replies that are declined, cut off or malformed, for both structured and free-text calls;
 - each command-line tool end to end on the sample folders, including exit codes and the files written.
 
 ## Live tests
