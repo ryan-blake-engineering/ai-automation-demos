@@ -1,0 +1,14 @@
+{
+  "company": "Fernhill Outdoor",
+  "routes": {
+    "billing": "Accounts team",
+    "technical_support": "Web shop support",
+    "sales_lead": "Wholesale desk"
+  },
+  "always_human": ["complaint", "account_change", "other", "billing"],
+  "guidelines": [
+    "Warm and brief, at most 100 words. Sign off as the Fernhill Outdoor team.",
+    "Never promise a refund, replacement or delivery date.",
+    "If an order number is missing, ask for it."
+  ]
+}

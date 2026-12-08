@@ -1,0 +1,11 @@
+# Normalise line endings so diffs are the same on every operating system.
+* text=auto eol=lf
+
+# Binary files: never diff or merge as text.
+*.pdf binary
+*.xlsx binary
+*.png binary
+*.jpg binary
+
+# Generated lock file: keep it out of language statistics and collapse it in diffs.
+uv.lock linguist-generated=true
