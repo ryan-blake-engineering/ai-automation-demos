@@ -47,9 +47,9 @@ Emails and documents come from outside the organisation and may contain text aim
 
 1. The system prompt states that the content is data, not instructions.
 2. The triage schema has an `instructs_the_assistant` flag so the model reports an attempt.
-3. Routing rules send anything flagged, and anything about money, to a person regardless of what the model wrote.
+3. Routing rules send anything flagged to a person. They also search the email's own subject and body for money, legal and "instructions to an AI" phrases, and the draft for wording that promises a refund or credit, so a flag the model missed does not by itself release a draft.
 
-The third layer is the one that matters: it does not rely on the model resisting.
+The third layer is the one that matters most, because it does not rely on the model resisting. It is a backstop and not a guarantee: a phrase list catches the common wording, not every rewording. That is why every draft is reviewed by a person before it is sent, and why nothing is sent automatically.
 
 ### Two kinds of failure
 

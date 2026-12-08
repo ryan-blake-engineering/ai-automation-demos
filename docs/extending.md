@@ -68,7 +68,7 @@ No code change is needed. Write a policy file and pass it with `--policy`:
 }
 ```
 
-Any key you leave out keeps its default. The file is validated on load: every category needs a route, and unknown category names are rejected.
+Any key you leave out keeps its default. The file is validated on load against `PolicyFile`: unknown keys, wrong types and unknown category names are rejected with the key at fault, so a typo cannot silently switch a rule off.
 
 ### Add a category
 
@@ -79,7 +79,7 @@ Any key you leave out keeps its default. The file is validated on load: every ca
 
 Example: flag emails from VIP customers.
 
-- **If code can decide it** (a sender on a list): add a check in `route`, passing whatever it needs through `Policy`.
+- **If code can decide it** (a sender on a list, a phrase in the text): add a check in `route`, which receives the `Email` as well as the model's `Triage`. Pass anything client-specific through `Policy`.
 - **If it needs judgement** (the customer sounds likely to cancel): add a boolean field to `Triage` with a precise `description`, then add a rule in `route` that reads it.
 
 Either way, add a parametrised case to `test_each_risk_signal_sends_the_email_to_a_person`.

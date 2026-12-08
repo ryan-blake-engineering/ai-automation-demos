@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
-import json
 import sys
 from pathlib import Path
 
@@ -27,7 +26,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     try:
         policy = pipeline.load_policy(args.policy) if args.policy else pipeline.Policy()
-    except (OSError, ValueError, json.JSONDecodeError) as exc:
+    except (OSError, ValueError) as exc:  # unreadable, not JSON, or the wrong shape
         print(f"Could not load policy: {exc}", file=sys.stderr)
         return 2
     if args.company:
