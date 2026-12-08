@@ -8,8 +8,16 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 - Text from documents and emails can no longer run as a spreadsheet formula. The invoice workbook stores it as plain text, and the triage CSV prefixes it with an apostrophe.
 
+### Changed
+
+- Inbox routing no longer depends only on the model's own flags. The email's text is also searched for money, legal and prompt-injection phrases, and the draft for wording that promises a refund or credit.
+- Spam that carries a risk signal goes to a person instead of being archived.
+- Policy files are validated strictly: unknown keys and wrong types are errors.
+
 ### Fixed
 
+- Emails with encoded headers, quoted-printable or base64 bodies, HTML-only content or multiple parts are now decoded. Previously the raw encoded text was sent to the model.
+- A text email whose first line contains a colon no longer loses that line.
 - Control characters in extracted text, such as form feeds from PDFs, no longer stop the spreadsheet from being written.
 - Invoices with no printed subtotal are now checked: line items plus tax must account for the total.
 - Amounts that are not finite or are implausibly large are reported for review. Previously they raised an error that stopped the run.

@@ -68,10 +68,10 @@ The sample folder is built to exercise each path: a clean invoice, one with a mi
 uv run inbox-triage path/to/emails --out path/to/output --policy policy.json
 ```
 
-- **Input:** a folder of `.eml` or `.txt` files with `From:` and `Subject:` headers followed by the body.
+- **Input:** a folder of `.eml` files as exported from a mail client (encoded headers, HTML and multipart messages are handled), or `.txt` files with `From:` and `Subject:` headers followed by the body.
 - **Output:** `triage.csv` and `report.html`, showing each email's category, urgency, team, next step and draft reply.
-- **Next steps:** `review draft and send`, `human decides` (with the reasons), `archive` (spam), `failed`.
-- **Policy file (optional):** company name, which team owns each category, which categories always need a person, and reply guidelines. See [`samples/inbox-policy.example.json`](samples/inbox-policy.example.json). Keys you leave out keep their defaults.
+- **Next steps:** `review draft and send`, `human decides` (with the reasons), `archive` (spam with no risk signal), `failed`.
+- **Policy file (optional):** company name, which team owns each category, which categories always need a person, and reply guidelines. See [`samples/inbox-policy.example.json`](samples/inbox-policy.example.json). Keys you leave out keep their defaults; a misspelt key or a wrong type stops the run with the key named.
 
 Nothing is ever sent. The tool produces drafts and a routing decision for a person or a downstream system to act on.
 

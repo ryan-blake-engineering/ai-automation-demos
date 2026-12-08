@@ -144,7 +144,7 @@ def test_inbox_cli_rejects_bad_input_before_calling_the_api(serve, tmp_path, cap
     assert inbox_cli.main([str(tmp_path)]) == 2
     assert requests == []
     err = capsys.readouterr().err
-    assert "Not a folder" in err and "unknown categories: refunds" in err and "No .eml or .txt files" in err
+    assert "Not a folder" in err and "Could not load policy: routes.refunds" in err and "No .eml or .txt files" in err
 
 
 def test_inbox_cli_exits_1_when_every_email_fails(serve, tmp_path):
