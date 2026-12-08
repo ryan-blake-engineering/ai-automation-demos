@@ -150,6 +150,18 @@ def test_csv_has_one_row_per_email_with_reasons_and_errors(tmp_path):
     assert rows[2]["error"] == "network error reaching the API" and rows[2]["category"] == ""
 
 
+@pytest.mark.parametrize("hostile", ['=HYPERLINK("http://evil.example")', "+1+1", "-2+3", "@SUM(A1)", "\tx"])
+def test_csv_values_cannot_run_as_formulas_when_opened_in_a_spreadsheet(tmp_path, hostile):
+    email = Email("1.eml", sender=hostile, subject=hostile, body="b")
+    triage = make_triage(summary=hostile, draft_reply=hostile)
+    export.write_csv([pipeline.Result(email, triage, queue="Support")], tmp_path / "triage.csv")
+
+    with (tmp_path / "triage.csv").open(newline="") as handle:
+        row = next(csv.DictReader(handle))
+    assert {row["from"], row["subject"], row["summary"], row["draft_reply"]} == {"'" + hostile}
+    assert row["queue"] == "Support"  # ordinary text is unchanged
+
+
 def test_the_example_policy_file_is_valid():
     policy = pipeline.load_policy(SAMPLES / "inbox-policy.example.json")
     assert policy.company == "Fernhill Outdoor" and "billing" in policy.always_human

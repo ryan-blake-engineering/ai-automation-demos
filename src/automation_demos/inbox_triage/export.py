@@ -12,6 +12,18 @@ ACTION_KIND = {"review draft and send": "ok", "human decides": "warn", "archive"
 URGENCY_KIND = {"high": "bad", "normal": "muted", "low": "muted"}
 
 
+FORMULA_TRIGGERS = ("=", "+", "-", "@", "\t", "\r")
+
+
+def _text(value: str) -> str:
+    """Neutralise text a spreadsheet would run as a formula when the CSV is opened.
+
+    Subjects, senders and drafts come from outside. A leading apostrophe is the
+    standard defence: spreadsheet programs then show the value as text.
+    """
+    return "'" + value if value.startswith(FORMULA_TRIGGERS) else value
+
+
 def write_csv(results: list[Result], path: Path) -> None:
     with path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
@@ -33,22 +45,21 @@ def write_csv(results: list[Result], path: Path) -> None:
         )
         for r in results:
             t = r.triage
-            writer.writerow(
-                [
-                    r.email.file,
-                    r.email.sender,
-                    r.email.subject,
-                    t.category if t else "",
-                    t.urgency if t else "",
-                    r.queue,
-                    r.action,
-                    (t.reference or "") if t else "",
-                    t.summary if t else "",
-                    "; ".join(r.human_reasons),
-                    (t.draft_reply or "") if t else "",
-                    r.error or "",
-                ]
-            )
+            row = [
+                r.email.file,
+                r.email.sender,
+                r.email.subject,
+                t.category if t else "",
+                t.urgency if t else "",
+                r.queue,
+                r.action,
+                (t.reference or "") if t else "",
+                t.summary if t else "",
+                "; ".join(r.human_reasons),
+                (t.draft_reply or "") if t else "",
+                r.error or "",
+            ]
+            writer.writerow([_text(value) for value in row])
 
 
 def write_html(results: list[Result], path: Path, usage_summary: str) -> None:
