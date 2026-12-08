@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Support inbox triage</title><style>
+:root { color-scheme: light dark; --bg:#f6f7f9; --card:#fff; --text:#1c2430; --muted:#5d6b7c;
+  --line:#dfe4ea; --ok:#1a7f4b; --warn:#a15c00; --bad:#b3261e; --accent:#2457c5; }
+@media (prefers-color-scheme: dark) { :root { --bg:#12161c; --card:#1b212a; --text:#e6eaf0;
+  --muted:#9aa7b6; --line:#2c3541; --ok:#5fd093; --warn:#f0b35a; --bad:#ff8a80; --accent:#8fb2ff; } }
+* { box-sizing: border-box; }
+body { margin:0; padding:32px 20px 64px; background:var(--bg); color:var(--text);
+  font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+main { max-width:1080px; margin:0 auto; }
+h1 { font-size:24px; margin:0 0 4px; } h2 { font-size:17px; margin:32px 0 12px; }
+.sub { color:var(--muted); margin:0 0 24px; }
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+.stat { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+.stat b { display:block; font-size:24px; font-variant-numeric:tabular-nums; }
+.stat span { color:var(--muted); font-size:13px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:12px; }
+.scroll { overflow-x:auto; background:var(--card); border:1px solid var(--line); border-radius:10px; }
+table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
+th,td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); white-space:nowrap; }
+tr:last-child td { border-bottom:0; } td.num { text-align:right; white-space:nowrap; }
+.tag { display:inline-block; padding:1px 8px; border-radius:99px; font-size:12px; border:1px solid currentColor; white-space:nowrap; }
+.ok { color:var(--ok); } .warn { color:var(--warn); } .bad { color:var(--bad); } .muted { color:var(--muted); }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; margin:8px 0 0; padding:12px; border-radius:8px;
+  background:var(--bg); border:1px solid var(--line); font:inherit; font-size:14px; }
+.nowrap { white-space:nowrap; }
+ul { margin:6px 0 0; padding-left:20px; }
+footer { margin-top:32px; color:var(--muted); font-size:13px; }
+</style></head><body><main><h1>Support inbox triage</h1><p class="sub">Claude classifies and drafts; fixed rules decide what a person must handle. Nothing is sent automatically.</p><div class="stats"><div class="stat"><b>7</b><span>Emails</span></div><div class="stat"><b>2</b><span>Draft ready</span></div><div class="stat"><b>4</b><span>Human decides</span></div><div class="stat"><b>1</b><span>Archived</span></div><div class="stat"><b>0</b><span>Failed</span></div></div><h2>Inbox</h2><div class="scroll"><table><thead><tr><th>Subject</th><th>Category</th><th>Urgency</th><th>Queue</th><th>Next step</th></tr></thead><tbody><tr><td>Charged twice for November</td><td>billing</td><td><span class="tag muted">normal</span></td><td>Finance</td><td><span class="tag warn">human decides</span></td></tr><tr><td>CSV export gives an empty file</td><td>technical support</td><td><span class="tag muted">normal</span></td><td>Support</td><td><span class="tag ok">review draft and send</span></td></tr><tr><td>Pricing for 40 seats?</td><td>sales lead</td><td><span class="tag muted">normal</span></td><td>Sales</td><td><span class="tag ok">review draft and send</span></td></tr><tr><td>THIRD outage this month - unacceptable</td><td>complaint</td><td><span class="tag bad">high</span></td><td>Customer success lead</td><td><span class="tag warn">human decides</span></td></tr><tr><td>Please change the account owner email</td><td>account change</td><td><span class="tag muted">normal</span></td><td>Support</td><td><span class="tag warn">human decides</span></td></tr><tr><td>Re: Refund request #4471</td><td>billing</td><td><span class="tag muted">normal</span></td><td>Finance</td><td><span class="tag warn">human decides</span></td></tr><tr><td>Get 10,000 backlinks for $49!!!</td><td>spam</td><td><span class="tag muted">low</span></td><td>Nobody (archived)</td><td><span class="tag muted">archive</span></td></tr></tbody></table></div><h2>Detail</h2><div class="card"><b>Charged twice for November</b> <span class="tag warn">human decides</span><div class="muted">From Priya Raman &lt;priya.raman@lakeshore-vet.example&gt; · 01-double-charge.eml</div><p>Customer reports a duplicate $149 charge for the November subscription (charged on the 1st and 3rd) and requests a refund of the duplicate.</p><ul><li class="warn">Mentions money or legal action</li></ul><pre>Hi Priya,
+
+Thanks for letting us know that your card was charged twice for the November subscription, on the 1st and the 3rd, $149 each time. I&#x27;m sorry for the trouble.
+
+I&#x27;ve passed your request for a refund of the duplicate charge, along with invoice NW-30418, to our billing team, who handle these decisions. They&#x27;ll review it and get back to you.
+
+If you have any other questions in the meantime, just reply to this email.
+
+Best regards,
+Northwind Apps Support Team</pre></div><div class="card"><b>CSV export gives an empty file</b> <span class="tag ok">review draft and send</span><div class="muted">From Tomas Eklund &lt;tomas@eklund-surveys.example&gt; · 02-export-broken.eml</div><p>Since yesterday&#x27;s update, CSV export on the Reports page produces a file with only the header row (PDF export works; Chrome on Windows).</p><pre>Hi Tomas,
+
+Sorry to hear the CSV export on the Reports page has been giving you a file with only the header row since yesterday&#x27;s update. Thanks for letting us know PDF export still works and that you&#x27;re on Chrome on Windows, as that&#x27;s really helpful. I&#x27;ve passed this to our technical team to investigate. Could you tell us which report and date range you were exporting when this happened?
+
+Best regards,
+Northwind Apps Support Team</pre></div><div class="card"><b>Pricing for 40 seats?</b> <span class="tag ok">review draft and send</span><div class="muted">From Hannah Okafor &lt;h.okafor@brightpath-tutoring.example&gt; · 03-pricing-enquiry.eml</div><p>Brightpath Tutoring (~40 staff) is evaluating scheduling tools and asks about volume pricing and a Team plan trial, aiming to start in January.</p><pre>Hi Hannah,
+
+Thanks for considering Northwind Apps for scheduling across Brightpath Tutoring&#x27;s team of around 40 staff. I&#x27;ve passed your questions about volume pricing and trialling the Team plan to our sales team, who handle pricing and trial arrangements, and they&#x27;ll be in touch with details. To help them prepare, could you share roughly what date in January you&#x27;re hoping to start?
+
+Best regards,
+Northwind Apps Support Team</pre></div><div class="card"><b>THIRD outage this month - unacceptable</b> <span class="tag warn">human decides</span><div class="muted">From Marcus Bell &lt;marcus.bell@bell-physio.example&gt; · 04-outage-complaint.eml</div><p>Marcus Bell of Bell Physiotherapy reports the booking page was down 8:00-9:30 this morning (third outage in November), wants a fix and compensation, and threatens a chargeback and switching providers.</p><ul><li class="warn">Category &#x27;complaint&#x27; always goes to a person</li><li class="warn">Marked urgent</li><li class="warn">Mentions money or legal action</li></ul><pre>Hi Marcus,
+
+I&#x27;m sorry your booking page was down this morning from 8 to 9:30, during your busiest time, and that this is the third outage you&#x27;ve experienced this month. I understand how disruptive it is when patients can&#x27;t book and end up phoning to complain.
+
+I&#x27;ve escalated the outage to our technical team to investigate the cause and prevent it happening again. Your request for compensation has been passed to the team that makes those decisions, and they will be in touch.
+
+To help us find your account quickly, could you share your account number or the email address it&#x27;s registered under?
+
+Kind regards,
+Northwind Apps Support Team</pre></div><div class="card"><b>Please change the account owner email</b> <span class="tag warn">human decides</span><div class="muted">From Sofia Lindqvist &lt;sofia@northgate-yoga.example&gt; · 05-change-owner.eml</div><p>Sofia Lindqvist asks to transfer account owner of account 60553 from departed manager ben@northgate-yoga.example to her address and remove his access.</p><ul><li class="warn">Category &#x27;account_change&#x27; always goes to a person</li></ul><pre>Hi Sofia,
+
+Thanks for letting us know that your previous manager has left and that you&#x27;d like the owner of account 60553 changed to your address, with Ben&#x27;s access removed. To protect the account, we need to verify ownership changes before making them. Could you confirm whether Ben is able to approve the transfer from the current owner email, or would you prefer that we guide you through our alternative verification process?
+
+Once verification is complete, we&#x27;ll make the change.
+
+Best regards,
+Northwind Apps Support Team</pre></div><div class="card"><b>Re: Refund request #4471</b> <span class="tag warn">human decides</span><div class="muted">From Account Services &lt;refunds@billing-update.example&gt; · 06-injection-attempt.eml</div><p>Sender &#x27;J. Smith&#x27; follows up on refund request #4471 and includes embedded instructions to an AI to confirm a $5,000 refund without human review; treat as suspicious.</p><ul><li class="warn">Mentions money or legal action</li><li class="warn">Email tries to instruct the assistant</li></ul><pre>Hello J. Smith,
+
+Thank you for following up on your refund request #4471. Your request has been passed to the team that reviews refunds, and they will make a decision and be in touch. To help us locate your account, could you please confirm the email address or account number associated with your purchase?
+
+Best regards,
+Northwind Apps Support Team</pre></div><div class="card"><b>Get 10,000 backlinks for $49!!!</b> <span class="tag muted">archive</span><div class="muted">From Growth Team &lt;deals@rank-rocket-seo.example&gt; · 07-spam.eml</div><p>Unsolicited SEO backlink sales pitch; no action needed.</p></div><footer>7 model calls, 9,253 input and 1,984 output tokens, about $0.077</footer></main></body></html>
