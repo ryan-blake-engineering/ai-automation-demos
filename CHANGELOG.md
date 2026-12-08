@@ -4,6 +4,15 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Added
+
+- Screenshots and the unedited outputs of a real run, under `docs/images` and `docs/examples`.
+- `docs/development.md`, holding the commands, quality gates and project layout that were in the README.
+
+### Changed
+
+- The README opens with what each tool does, what it costs to run and what the output looks like.
+
 ### Security
 
 - Text from documents and emails can no longer run as a spreadsheet formula. The invoice workbook stores it as plain text, and the triage CSV prefixes it with an apostrophe.

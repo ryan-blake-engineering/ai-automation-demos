@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Knowledge-base assistant</title><style>
+:root { color-scheme: light dark; --bg:#f6f7f9; --card:#fff; --text:#1c2430; --muted:#5d6b7c;
+  --line:#dfe4ea; --ok:#1a7f4b; --warn:#a15c00; --bad:#b3261e; --accent:#2457c5; }
+@media (prefers-color-scheme: dark) { :root { --bg:#12161c; --card:#1b212a; --text:#e6eaf0;
+  --muted:#9aa7b6; --line:#2c3541; --ok:#5fd093; --warn:#f0b35a; --bad:#ff8a80; --accent:#8fb2ff; } }
+* { box-sizing: border-box; }
+body { margin:0; padding:32px 20px 64px; background:var(--bg); color:var(--text);
+  font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+main { max-width:1080px; margin:0 auto; }
+h1 { font-size:24px; margin:0 0 4px; } h2 { font-size:17px; margin:32px 0 12px; }
+.sub { color:var(--muted); margin:0 0 24px; }
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+.stat { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+.stat b { display:block; font-size:24px; font-variant-numeric:tabular-nums; }
+.stat span { color:var(--muted); font-size:13px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:12px; }
+.scroll { overflow-x:auto; background:var(--card); border:1px solid var(--line); border-radius:10px; }
+table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
+th,td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); white-space:nowrap; }
+tr:last-child td { border-bottom:0; } td.num { text-align:right; white-space:nowrap; }
+.tag { display:inline-block; padding:1px 8px; border-radius:99px; font-size:12px; border:1px solid currentColor; white-space:nowrap; }
+.ok { color:var(--ok); } .warn { color:var(--warn); } .bad { color:var(--bad); } .muted { color:var(--muted); }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; margin:8px 0 0; padding:12px; border-radius:8px;
+  background:var(--bg); border:1px solid var(--line); font:inherit; font-size:14px; }
+.nowrap { white-space:nowrap; }
+ul { margin:6px 0 0; padding-left:20px; }
+footer { margin-top:32px; color:var(--muted); font-size:13px; }
+</style></head><body><main><h1>Knowledge-base assistant</h1><p class="sub">Answers come only from the company&#x27;s own documents, each with the exact passage it relies on.</p><div class="stats"><div class="stat"><b>6</b><span>Questions</span></div><div class="stat"><b>5</b><span>Answered with sources</span></div><div class="stat"><b>1</b><span>Not in the documents</span></div><div class="stat"><b>0</b><span>Unverified</span></div></div><h2>Answers</h2><div class="card"><b>A customer wants to return a tent they bought 3 weeks ago and never used. Can they, and who pays postage?</b> <span class="tag ok">sourced</span><p style="white-space:pre-wrap">Yes, they can return it, and the customer pays the return postage. Under the standard returns policy, customers may return unused items in their original packaging within 30 days of delivery for a full refund. [1] Three weeks is within that window, since it is counted from delivery. Tents are not on the list of non-returnable items, which covers gas canisters, freeze-dried food and personalised items [2] and sale items marked &quot;final sale&quot; [3].
+
+Conditions:
+The tent must be unused and in its original packaging.
+The customer pays return postage unless the item is faulty or we sent the wrong item. [4]
+
+Refund timing: Refunds are issued to the original payment method within 5 working days of the item arriving back at our warehouse. [5] The internal playbook tells agents to tell customers refunds take up to 10 working days to appear on their statement. [6]</p><ul style="list-style:none;padding-left:0"><li><b>[1] returns-policy.md</b><br><span class="muted">“Customers may return unused items in their original packaging within 30 days of delivery for a full refund.”</span></li><li><b>[2] returns-policy.md</b><br><span class="muted">“Gas canisters, freeze-dried food and personalised items cannot be returned unless faulty.”</span></li><li><b>[3] returns-policy.md</b><br><span class="muted">“Sale items marked &quot;final sale&quot; cannot be returned.”</span></li><li><b>[4] returns-policy.md</b><br><span class="muted">“The customer pays return postage unless the item is faulty or we sent the wrong item.”</span></li><li><b>[5] returns-policy.md</b><br><span class="muted">“Refunds are issued to the original payment method within 5 working days of the item arriving back at our warehouse.”</span></li><li><b>[6] support-playbook.md</b><br><span class="muted">“Tell customers refunds take up to 10 working days to appear on their statement.”</span></li></ul></div><div class="card"><b>How long do refunds take?</b> <span class="tag ok">sourced</span><p style="white-space:pre-wrap">Refunds are issued within 5 working days of the returned item reaching the warehouse, but customers should be told to allow up to 10 working days for the money to appear on their statement.
+
+The returns policy says refunds are issued to the original payment method within 5 working days of the item arriving back at our warehouse. [1]
+
+The internal support playbook says to tell customers refunds take up to 10 working days to appear on their statement. [2]
+
+These two figures may not conflict. The 5 days is when the refund is issued, and the 10 days is when it shows on the customer&#x27;s statement. However, the documents don&#x27;t explain the gap. Check with a team lead if you need to confirm which figure to quote.</p><ul style="list-style:none;padding-left:0"><li><b>[1] returns-policy.md</b><br><span class="muted">“Refunds are issued to the original payment method within 5 working days of the item arriving back at our warehouse.”</span></li><li><b>[2] support-playbook.md</b><br><span class="muted">“Tell customers refunds take up to 10 working days to appear on their statement.”</span></li></ul></div><div class="card"><b>Can we ship gas canisters to Alaska?</b> <span class="tag ok">sourced</span><p style="white-space:pre-wrap">No. The shipping policy says we do not ship gas canisters outside the contiguous United States [1]. Alaska isn&#x27;t part of the contiguous United States, so gas canisters can&#x27;t be shipped there. The policy doesn&#x27;t name Alaska specifically, so check with a team lead if you need explicit confirmation.
+
+Other items can still go to Alaska: We ship to all 50 US states and to Canada. [2]</p><ul style="list-style:none;padding-left:0"><li><b>[1] shipping-policy.md</b><br><span class="muted">“We do not ship gas canisters outside the contiguous United States.”</span></li><li><b>[2] shipping-policy.md</b><br><span class="muted">“We ship to all 50 US states and to Canada.”</span></li></ul></div><div class="card"><b>The zip on a Fernhill tent broke after 3 years. Is that covered?</b> <span class="tag ok">sourced</span><p style="white-space:pre-wrap">Yes, as long as the zip failed because of a manufacturing defect. Fernhill-brand tents carry a 5-year warranty covering seams, poles and zips against manufacturing defects. [1] At 3 years, the tent is still within that period.
+
+Exceptions: Damage from UV exposure, mould caused by wet storage, and accidental damage are not covered. [2]
+
+To make a claim, the customer needs the order number and photos of the defect. [3] Warranty claims are assessed within 10 working days. [4] Approved claims are repaired where possible, otherwise replaced. [5]</p><ul style="list-style:none;padding-left:0"><li><b>[1] warranty.md</b><br><span class="muted">“Fernhill-brand tents carry a 5-year warranty covering seams, poles and zips against manufacturing defects.”</span></li><li><b>[2] warranty.md</b><br><span class="muted">“Damage from UV exposure, mould caused by wet storage, and accidental damage are not covered.”</span></li><li><b>[3] warranty.md</b><br><span class="muted">“The customer needs the order number and photos of the defect.”</span></li><li><b>[4] warranty.md</b><br><span class="muted">“Warranty claims are assessed within 10 working days.”</span></li><li><b>[5] warranty.md</b><br><span class="muted">“Approved claims are repaired where possible, otherwise replaced.”</span></li></ul></div><div class="card"><b>What discount can I offer an unhappy customer without asking my team lead?</b> <span class="tag ok">sourced</span><p style="white-space:pre-wrap">You can offer a discount code of up to 10% on a future order without approval. [1] Anything above 10%, and any cash compensation, needs a team lead&#x27;s approval. [2]
+
+Also note that you should escalate to the team lead when a customer mentions a chargeback, legal action or an injury, or when an order value exceeds $1,000. [3]</p><ul style="list-style:none;padding-left:0"><li><b>[1] support-playbook.md</b><br><span class="muted">“Agents may offer a discount code of up to 10% on a future order without approval.”</span></li><li><b>[2] support-playbook.md</b><br><span class="muted">“Anything above 10%, and any cash compensation, needs a team lead&#x27;s approval.”</span></li><li><b>[3] support-playbook.md</b><br><span class="muted">“Escalate to the team lead when a customer mentions a chargeback, legal action or an injury, or when an order value exceeds $1,000.”</span></li></ul></div><div class="card"><b>Do we price match other retailers?</b> <span class="tag muted">not in the documents</span><p style="white-space:pre-wrap">The documents don&#x27;t cover price matching. They include the returns, shipping, warranty and support playbook policies, and none of them mention matching competitor prices.
+
+The nearest related item is goodwill discounts, which is not the same thing as price matching. Agents may offer a discount code of up to 10% on a future order without approval. [1] Anything above 10%, and any cash compensation, needs a team lead&#x27;s approval. [2]
+
+For a definite answer on price matching, ask your team lead or whoever owns pricing policy.</p><ul style="list-style:none;padding-left:0"><li><b>[1] support-playbook.md</b><br><span class="muted">“Agents may offer a discount code of up to 10% on a future order without approval.”</span></li><li><b>[2] support-playbook.md</b><br><span class="muted">“Anything above 10%, and any cash compensation, needs a team lead&#x27;s approval.”</span></li></ul></div><footer>6 model calls, 16,840 input and 1,839 output tokens, about $0.041</footer></main></body></html>

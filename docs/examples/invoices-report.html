@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Invoice extraction run</title><style>
+:root { color-scheme: light dark; --bg:#f6f7f9; --card:#fff; --text:#1c2430; --muted:#5d6b7c;
+  --line:#dfe4ea; --ok:#1a7f4b; --warn:#a15c00; --bad:#b3261e; --accent:#2457c5; }
+@media (prefers-color-scheme: dark) { :root { --bg:#12161c; --card:#1b212a; --text:#e6eaf0;
+  --muted:#9aa7b6; --line:#2c3541; --ok:#5fd093; --warn:#f0b35a; --bad:#ff8a80; --accent:#8fb2ff; } }
+* { box-sizing: border-box; }
+body { margin:0; padding:32px 20px 64px; background:var(--bg); color:var(--text);
+  font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+main { max-width:1080px; margin:0 auto; }
+h1 { font-size:24px; margin:0 0 4px; } h2 { font-size:17px; margin:32px 0 12px; }
+.sub { color:var(--muted); margin:0 0 24px; }
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+.stat { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+.stat b { display:block; font-size:24px; font-variant-numeric:tabular-nums; }
+.stat span { color:var(--muted); font-size:13px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:12px; }
+.scroll { overflow-x:auto; background:var(--card); border:1px solid var(--line); border-radius:10px; }
+table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
+th,td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); white-space:nowrap; }
+tr:last-child td { border-bottom:0; } td.num { text-align:right; white-space:nowrap; }
+.tag { display:inline-block; padding:1px 8px; border-radius:99px; font-size:12px; border:1px solid currentColor; white-space:nowrap; }
+.ok { color:var(--ok); } .warn { color:var(--warn); } .bad { color:var(--bad); } .muted { color:var(--muted); }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; margin:8px 0 0; padding:12px; border-radius:8px;
+  background:var(--bg); border:1px solid var(--line); font:inherit; font-size:14px; }
+.nowrap { white-space:nowrap; }
+ul { margin:6px 0 0; padding-left:20px; }
+footer { margin-top:32px; color:var(--muted); font-size:13px; }
+</style></head><body><main><h1>Invoice extraction run</h1><p class="sub">Fields read by Claude, then checked by deterministic rules before anything reaches the ledger.</p><div class="stats"><div class="stat"><b>6</b><span>Documents</span></div><div class="stat"><b>2</b><span>Ready to post</span></div><div class="stat"><b>3</b><span>Need review</span></div><div class="stat"><b>1</b><span>Not invoices</span></div><div class="stat"><b>0</b><span>Failed</span></div></div><h2>All documents</h2><div class="scroll"><table><thead><tr><th>File</th><th>Status</th><th>Vendor</th><th>Invoice no.</th><th>Date</th><th>Lines</th><th>Total</th></tr></thead><tbody><tr><td>brightline-delivery-note-DN-5512.pdf</td><td><span class="tag muted">skipped</span></td><td>Brightline Logistics Ltd</td><td><span class="nowrap"></span></td><td><span class="nowrap"></span></td><td class="num">0</td><td class="num"></td></tr><tr><td>brightline-logistics-BL-7730.pdf</td><td><span class="tag warn">needs review</span></td><td>Brightline Logistics Ltd</td><td><span class="nowrap">BL-7730</span></td><td><span class="nowrap">2026-11-21</span></td><td class="num">4</td><td class="num">GBP 438.60</td></tr><tr><td>freelancer-email-invoice.txt</td><td><span class="tag warn">needs review</span></td><td>Whitlock Design</td><td><span class="nowrap"></span></td><td><span class="nowrap">2026-11-28</span></td><td class="num">3</td><td class="num">USD 1,227.00</td></tr><tr><td>harbour-office-supplies-INV-2041-resend.pdf</td><td><span class="tag ok">ok</span></td><td>Harbour Office Supplies</td><td><span class="nowrap">INV-2041</span></td><td><span class="nowrap">2026-11-03</span></td><td class="num">3</td><td class="num">USD 1,346.49</td></tr><tr><td>harbour-office-supplies-INV-2041.pdf</td><td><span class="tag warn">needs review</span></td><td>Harbour Office Supplies</td><td><span class="nowrap">INV-2041</span></td><td><span class="nowrap">2026-11-03</span></td><td class="num">3</td><td class="num">USD 1,346.49</td></tr><tr><td>kestrel-cloud-2026-118.pdf</td><td><span class="tag ok">ok</span></td><td>Kestrel Cloud Hosting B.V.</td><td><span class="nowrap">2026-118</span></td><td><span class="nowrap">2026-11-15</span></td><td class="num">3</td><td class="num">EUR 2,154.28</td></tr></tbody></table></div><h2>Review queue</h2><div class="card"><b>brightline-delivery-note-DN-5512.pdf</b> <span class="tag muted">skipped</span><ul><li>Not an invoice: This is delivery note DN-5512 (dispatched 19/11/2026), marked &#x27;This is not an invoice&#x27;; it lists 2 dental chairs, 1 compressor unit and 6 consumables cartons with no prices, so line items are omitted and the PO number is taken from &#x27;Your ref&#x27;.</li></ul></div><div class="card"><b>brightline-logistics-BL-7730.pdf</b> <span class="tag warn">needs review</span><ul><li>Subtotal plus tax is 409.20, but the total says 438.60</li><li>Model was unsure about: po_number</li></ul></div><div class="card"><b>freelancer-email-invoice.txt</b> <span class="tag warn">needs review</span><ul><li>Missing invoice number</li><li>Model was unsure about: currency</li></ul></div><div class="card"><b>harbour-office-supplies-INV-2041.pdf</b> <span class="tag warn">needs review</span><ul><li>Duplicate of harbour-office-supplies-INV-2041-resend.pdf (same vendor and invoice number)</li></ul></div><footer>6 model calls, 20,918 input and 2,499 output tokens, about $0.134</footer></main></body></html>
