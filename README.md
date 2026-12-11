@@ -150,7 +150,7 @@ Set these as environment variables. `.env.example` lists them.
 
 ## About
 
-Built by [Ryan Blake](https://github.com/ryan-blake-engineering), a software engineer who builds AI automation, integrations and migrations for businesses. These tools are starting points: each client project connects the same pattern to a real mailbox, accounting system or document store. To discuss one, open an issue or get in touch through the GitHub profile.
+Built by [Ryan Blake](https://github.com/ryan-blake-engineering), a software engineer who builds AI automation, integrations and migrations for businesses. These tools are starting points: each client project connects the same pattern to a real mailbox, accounting system or document store. To discuss one, get in touch on [LinkedIn](https://www.linkedin.com/in/ryan-blake-tech/) or open an issue.
 
 ## License
 
